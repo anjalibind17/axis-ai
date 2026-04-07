@@ -12,7 +12,7 @@
 // app.use(express.json({ limit: '10mb' }));
 // app.use(express.urlencoded({ extended: true }));
 
-// app.get('/api/health', (_req, res) => res.json({ ok: true, message: 'Axis AI backend running' }));
+
 
 // app.use('/api/auth', require('./src/routes/authRoutes'));
 // app.use('/api/chat', require('./src/routes/chatRoutes'));
@@ -62,10 +62,13 @@ app.use(express.urlencoded({ extended: true }));
 
 // Clerk middleware must come before routes
 app.use(clerkMiddleware());
-
+app.get("/", (req, res) => {
+  res.send("Axis AI Backend is running 🚀");
+});
 app.get('/api/health', (_req, res) =>
   res.json({ ok: true, message: 'Axis AI backend running' })
 );
+
 
 app.use('/api/auth', require('./src/routes/authRoutes'));
 app.use('/api/chat', require('./src/routes/chatRoutes'));
