@@ -1,0 +1,82 @@
+# Query: req.user
+# ContextLines: 1
+
+18 results - 6 files
+
+backend\src\controllers\authController.js:
+  32  exports.me = async (req, res) => {
+  33:   res.json({ user: req.auth.userId });
+  34  };
+
+  38      const { targetRole, level, dailyStudyTime } = req.body;
+  39:     const user = await User.findByIdAndUpdate(req.auth.userId, { targetRole, level, dailyStudyTime }, { new: true }).select('-passwordHash');
+  40      res.json({ user });
+
+backend\src\controllers\chatController.js:
+   6    try {
+   7:     const session = await ChatSession.create({ userId: req.auth.userId, title: req.body.title || 'New Chat', messages: [] });
+   8      res.status(201).json(session);
+
+  13    try {
+  14:     const sessions = await ChatSession.find({ userId: req.auth.userId }).sort({ updatedAt: -1 });
+  15      res.json(sessions);
+
+  20    try {
+  21:     const session = await ChatSession.findOne({ _id: req.params.id, userId: req.auth.userId });
+  22      if (!session) return res.status(404).json({ message: 'Chat session not found' });
+
+  30      if (!message?.trim()) return res.status(400).json({ message: 'Message is required' });
+  31:     const session = await ChatSession.findOne({ _id: sessionId, userId: req.auth.userId });
+  32      if (!session) return res.status(404).json({ message: 'Chat session not found' });
+
+  38  
+  39:     const prompt = chatPrompt(req.auth.userId, session.messages, message);
+  40      const reply = await generateText(prompt);
+
+backend\src\controllers\interviewController.js:
+  14      const parsed = extractJson(text);
+  15:     const session = await InterviewSession.create({ userId: req.auth.userId, type, level, role, questions: parsed.questions || [], answers: [], feedback: [], currentIndex: 0, status: 'active' });
+  16      res.status(201).json({ sessionId: session._id, question: session.questions[0], questionNumber: 1, totalQuestions: session.questions.length });
+
+  22      const { sessionId, answer } = req.body;
+  23:     const session = await InterviewSession.findOne({ _id: sessionId, userId: req.auth.userId });
+  24      if (!session) return res.status(404).json({ message: 'Interview session not found' });
+
+  62    try {
+  63:     const session = await InterviewSession.findOne({ _id: req.params.sessionId, userId: req.auth.userId });
+  64      if (!session) return res.status(404).json({ message: 'Interview session not found' });
+
+  70    try {
+  71:     const sessions = await InterviewSession.find({ userId: req.auth.userId }).sort({ createdAt: -1 });
+  72      res.json(sessions);
+
+backend\src\controllers\resumeController.js:
+   9      if (!req.file) return res.status(400).json({ message: 'Resume file is required' });
+  10:     const targetRole = req.body.targetRole || req.auth.userId.targetRole;
+  11      const resumeText = await parseResume(req.file.path);
+
+  26      const report = await ResumeReport.create({
+  27:       userId: req.auth.userId,
+  28        fileName: req.file.originalname,
+
+  42    try {
+  43:     const reports = await ResumeReport.find({ userId: req.auth.userId }).sort({ createdAt: -1 });
+  44      res.json(reports);
+
+backend\src\controllers\roadmapController.js:
+  27      const parsed = extractJson(text);
+  28:     const roadmap = await Roadmap.create({ userId: req.auth.userId, role, level, duration, dailyHours, title: parsed.title, phases: parsed.phases || [], status: 'completed' });
+  29      res.status(201).json(roadmap);
+
+  34    try {
+  35:     const roadmaps = await Roadmap.find({ userId:req.auth.userId }).sort({ createdAt: -1 });
+  36      res.json(roadmaps);
+
+  42      const { roadmapId, phaseIndex } = req.body;
+  43:     const roadmap = await Roadmap.findOne({ _id: roadmapId, userId: req.auth.userId });
+  44      if (!roadmap) return res.status(404).json({ message: 'Roadmap not found' });
+
+backend\src\middleware\authMiddleware.js:
+  13  //     if (!user) return res.status(401).json({ message: 'User not found' });
+  14: //     req.auth.userId = user;
+  15  //     next();
