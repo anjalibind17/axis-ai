@@ -68,6 +68,11 @@ body {
   overflow-x: hidden;
 }
 
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
 body.header-theme-dark {
   background:
     radial-gradient(circle at top left, rgba(124, 58, 237, 0.16), transparent 26%),
@@ -373,7 +378,6 @@ body.header-theme-dark .home-page .shadow-lg {
   background: rgba(255, 255, 255, 0.78);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(226, 232, 240, 0.9);
   box-shadow: 0 8px 30px rgba(15, 23, 42, 0.05);
 }
 
@@ -389,7 +393,6 @@ body.header-theme-dark .home-page .shadow-lg {
 
 .home-navbar.header-dark {
   background: rgba(15, 23, 42, 0.94);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 0 14px 34px rgba(2, 8, 23, 0.32);
 }
 
@@ -615,7 +618,7 @@ body.header-theme-dark .home-page .shadow-lg {
 
 .hero-section {
   position: relative;
-  padding: 88px 0 120px;
+  padding: 36px 0 104px;
   overflow: hidden;
   background:
     radial-gradient(circle at top left, rgba(124, 58, 237, 0.12), transparent 25%),
@@ -665,11 +668,12 @@ body.header-theme-dark .home-page .shadow-lg {
   letter-spacing: -0.03em;
   max-width: 650px;
 }
+#home,
 #features,
 #how-it-works,
 #why-axis-ai,
 #footer {
-  scroll-margin-top: 90px;
+  scroll-margin-top: 78px;
 }
 
 .gradient-text {
@@ -769,6 +773,99 @@ body.header-theme-dark .home-page .shadow-lg {
 .custom-progress .progress-bar {
   background: var(--gradient-main);
   border-radius: 999px;
+}
+
+/* =========================
+   HOME TOOLS
+========================= */
+
+.tools-section {
+  padding: 30px 0 56px;
+  background: linear-gradient(180deg, #ffffff, #f8fafc);
+}
+
+.tools-panel {
+  border-radius: 24px;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  background: rgba(255, 255, 255, 0.98);
+  padding: 28px 30px;
+  box-shadow: var(--shadow-sm);
+}
+
+.tools-title {
+  color: var(--text);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.tools-subtitle {
+  color: var(--muted);
+  font-size: 1rem;
+  margin: 0 0 24px;
+}
+
+.tools-card {
+  display: flex;
+  min-height: 220px;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: 18px;
+  border: 1px solid rgba(203, 213, 225, 0.9);
+  background: #ffffff;
+  padding: 20px;
+  color: inherit;
+  text-decoration: none;
+  transition: all 0.24s ease;
+}
+
+.tools-card:hover,
+.tools-card:focus {
+  color: inherit;
+  text-decoration: none;
+  transform: translateY(-4px);
+  border-color: rgba(124, 58, 237, 0.18);
+  box-shadow: var(--shadow-sm);
+}
+
+.tools-card:focus-visible {
+  outline: 3px solid rgba(124, 58, 237, 0.28);
+  outline-offset: 4px;
+}
+
+.tools-icon {
+  display: inline-flex;
+  width: 52px;
+  height: 52px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  margin-bottom: 18px;
+}
+
+.tools-card h3 {
+  color: var(--text);
+  font-size: 1.05rem;
+  font-weight: 800;
+  margin: 0 0 4px;
+}
+
+.tools-card p {
+  color: var(--muted);
+  font-size: 0.95rem;
+  margin: 0 0 20px;
+}
+
+.tools-button {
+  display: flex;
+  width: 100%;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #202428;
+  color: #ffffff;
+  font-weight: 700;
+  line-height: 1;
 }
 
 body.header-theme-dark .hero-section {
@@ -874,6 +971,12 @@ body.header-theme-dark .hero-section .preview-box h2 {
   margin: 0;
 }
 
+.section-subtitle {
+  display: block;
+  margin-top: 14px;
+  line-height: 1.65;
+}
+
 .section-text {
   color: var(--muted);
   font-size: 1.02rem;
@@ -895,6 +998,24 @@ body.header-theme-dark .hero-section .preview-box h2 {
   height: 100%;
   position: relative;
   overflow: hidden;
+}
+
+.feature-card-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.feature-card-link:focus-visible {
+  outline: 3px solid rgba(124, 58, 237, 0.28);
+  outline-offset: 4px;
+}
+
+.feature-card-link:hover,
+.feature-card-link:focus {
+  color: inherit;
+  text-decoration: none;
 }
 
 .feature-card::before {
@@ -1239,7 +1360,7 @@ body.header-theme-dark .step-number {
 
 @media (max-width: 992px) {
   .hero-section {
-    padding: 64px 0 88px;
+    padding: 30px 0 78px;
   }
 
   .hero-title {
@@ -1274,7 +1395,7 @@ body.header-theme-dark .step-number {
 
 @media (max-width: 576px) {
   .hero-section {
-    padding: 54px 0 74px;
+    padding: 24px 0 64px;
   }
 
   .hero-title {

@@ -2,17 +2,10 @@ import Navbar from "../../pages/Navbar";
 
 export default function DashboardLayout({ title, children }) {
   return (
-    <div className="app-shell min-h-screen">
+    <div className="app-shell min-h-screen w-full">
       <Navbar />
-      <main className="min-h-screen">
-        <div
-          className="app-content-shell p-4 p-lg-5"
-          style={{
-            paddingTop: "24px",
-            maxWidth: "1520px",
-            margin: "0 auto",
-          }}
-        >
+      <main className="min-h-screen w-full">
+        <div className="app-content-shell w-full p-0">
           {children}
         </div>
       </main>

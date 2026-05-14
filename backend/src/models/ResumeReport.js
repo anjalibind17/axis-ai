@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const resumeReportSchema = new mongoose.Schema({
   userId: { type: String, required: true },
   fileName: String,
+  companyName: String,
   targetRole: String,
   score: Number,
   strengths: [String],

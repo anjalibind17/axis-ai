@@ -17,14 +17,76 @@ const extractJson = (text) => {
   return JSON.parse(cleaned.slice(start, end + 1));
 };
 
-const shortenSuggestion = (text) => {
+const clampScore = (value, fallback = 0) => {
+  const score = Number(value);
+  if (!Number.isFinite(score)) return fallback;
+  return Math.max(0, Math.min(100, Math.round(score)));
+};
+
+const ensureArray = (value) => {
+  if (Array.isArray(value)) return value.filter(Boolean);
+  if (!value) return [];
+  return [value];
+};
+
+const shortenSuggestion = (text, maxLength = 120) => {
   if (!text) return "";
 
   const cleaned = String(text).replace(/\s+/g, " ").trim();
-  if (cleaned.length <= 90) return cleaned;
+  if (cleaned.length <= maxLength) return cleaned;
 
-  return `${cleaned.slice(0, 87).trim()}...`;
+  return `${cleaned.slice(0, maxLength - 3).trim()}...`;
 };
+
+const normalizeTip = (tip, fallbackType = "improve") => {
+  if (typeof tip === "string") {
+    return {
+      type: fallbackType,
+      tip: shortenSuggestion(tip, 70),
+      explanation: tip,
+    };
+  }
+
+  return {
+    type: tip?.type === "good" ? "good" : fallbackType,
+    tip: shortenSuggestion(tip?.tip || tip?.title || tip?.suggestion || "", 70),
+    explanation: String(tip?.explanation || tip?.description || tip?.suggestion || "").trim(),
+  };
+};
+
+const getCategory = (parsed, key) => ({
+  score: clampScore(parsed?.[key]?.score, 0),
+  tips: ensureArray(parsed?.[key]?.tips).map((tip) => normalizeTip(tip)),
+});
+
+const collectTips = (categories, type) =>
+  categories
+    .flatMap((category) => category.tips || [])
+    .filter((tip) => !type || tip.type === type)
+    .map((tip) =>
+      shortenSuggestion(
+        tip.explanation ? `${tip.tip}: ${tip.explanation}` : tip.tip,
+        140
+      )
+    )
+    .filter(Boolean);
+
+const buildImprovements = (categoryMap) =>
+  Object.entries(categoryMap)
+    .flatMap(([category, value]) =>
+      ensureArray(value.tips)
+        .map((tip) => normalizeTip(tip))
+        .filter((tip) => tip.type === "improve")
+        .map((tip) => ({
+          priority: value.score < 50 ? "high" : value.score < 75 ? "medium" : "low",
+          category,
+          suggestion: shortenSuggestion(
+            tip.explanation ? `${tip.tip}: ${tip.explanation}` : tip.tip,
+            140
+          ),
+        }))
+    )
+    .filter((item) => item.suggestion);
 
 const buildResumeExcerpt = (text, maxLength = 2200) => {
   if (!text) return "";
@@ -80,7 +142,9 @@ const analyzeResume = async (req, res, next) => {
     filePath = req.file.path;
 
     const resumeText = await extractResumeText(req.file);
-   const jobRole = req.body.targetRole || "";
+    const jobRole = req.body.targetRole || req.body.jobTitle || "";
+    const companyName = req.body.companyName || "";
+    const jobDescription = req.body.jobDescription || req.body.targetJobDescription || "";
 
     if (!resumeText || !resumeText.trim()) {
       return res.status(400).json({
@@ -90,84 +154,157 @@ const analyzeResume = async (req, res, next) => {
     }
 
     const prompt = `
-You are an expert resume analyst, ATS specialist, and career coach.
+You are an expert in ATS (Applicant Tracking System), resume analysis, and career coaching.
 
-Analyze the following resume ${jobRole ? `for the role "${jobRole}"` : ""}.
+Please analyze and rate this resume, then suggest how to improve it.
+The rating can be low if the resume is weak. Be thorough and detailed.
+Do not hesitate to give low scores when there is a lot to improve; the goal is to help the user improve.
 
-Return ONLY valid JSON in this exact format:
+If a job role or job description is provided, use it for more targeted feedback.
+Company name: ${companyName || "Not provided"}
+Job title or target role: ${jobRole || "Not provided"}
+Job description: ${jobDescription || "Not provided"}
+
+Return ONLY a valid JSON object using this exact structure:
 {
-  "ats_score": 0,
-  "ats_breakdown": {
-    "keywords": 0,
-    "formatting": 0,
-    "readability": 0
+  "overallScore": 0,
+  "ATS": {
+    "score": 0,
+    "tips": [
+      {
+        "type": "good",
+        "tip": "",
+        "explanation": ""
+      }
+    ]
   },
-  "ats_summary": "",
-  "improvements": [
-    {
-      "priority": "high",
-      "category": "Content",
-      "suggestion": ""
-    }
-  ],
-  "present_skills": [],
-  "missing_skills": [],
-  "job_match": {
+  "toneAndStyle": {
+    "score": 0,
+    "tips": [
+      {
+        "type": "improve",
+        "tip": "",
+        "explanation": ""
+      }
+    ]
+  },
+  "content": {
+    "score": 0,
+    "tips": [
+      {
+        "type": "improve",
+        "tip": "",
+        "explanation": ""
+      }
+    ]
+  },
+  "structure": {
+    "score": 0,
+    "tips": [
+      {
+        "type": "improve",
+        "tip": "",
+        "explanation": ""
+      }
+    ]
+  },
+  "skills": {
+    "score": 0,
+    "tips": [
+      {
+        "type": "improve",
+        "tip": "",
+        "explanation": ""
+      }
+    ]
+  },
+  "matchedKeywords": [],
+  "missingKeywords": [],
+  "overallSummary": "",
+  "jobMatch": {
     "score": 0,
     "verdict": "",
     "note": "",
-    "key_gaps": [],
+    "keyGaps": [],
     "strengths": []
-  },
-  "overall_summary": ""
+  }
 }
 
 Rules:
-- Return only JSON
-- No markdown
-- No explanation outside JSON
-- Give 5 to 8 improvements
-- Keep each improvement.suggestion short, practical, and under 12 words
-- If no job role is provided, keep job_match.score as null
+- Return JSON only.
+- Do not include markdown, backticks, comments, or any text outside JSON.
+- Every score must be from 0 to 100.
+- Give 3 to 4 tips in each category.
+- Each tip should have a short title and a practical explanation.
+- Include both good and improve tips where appropriate.
+- If no target role is provided, set jobMatch.score to null.
 
 Resume:
-${resumeText.slice(0, 8000)}
+${resumeText.slice(0, 10000)}
 `;
 
     const aiResponse = await generateText(prompt);
     const parsed = extractJson(aiResponse);
+    const categories = {
+      "ATS": {
+        score: clampScore(parsed.ATS?.score ?? parsed.ats_score, 0),
+        tips: ensureArray(parsed.ATS?.tips || parsed.ats_tips).map((tip) =>
+          normalizeTip(tip)
+        ),
+      },
+      "Tone & Style": getCategory(parsed, "toneAndStyle"),
+      "Content": getCategory(parsed, "content"),
+      "Structure": getCategory(parsed, "structure"),
+      "Skills": getCategory(parsed, "skills"),
+    };
+    const categoryList = Object.values(categories);
+    const improvements = buildImprovements(categories);
+    const strengths = [
+      ...ensureArray(parsed.jobMatch?.strengths || parsed.job_match?.strengths),
+      ...collectTips(categoryList, "good"),
+    ];
+    const missingKeywords = ensureArray(
+      parsed.missingKeywords || parsed.missing_skills || parsed.jobMatch?.keyGaps
+    );
+    const matchedKeywords = ensureArray(parsed.matchedKeywords || parsed.present_skills);
+    const overallScore = clampScore(
+      parsed.overallScore ?? parsed.ats_score ?? parsed.ATS?.score,
+      0
+    );
+    const jobMatch = parsed.jobMatch || parsed.job_match || {};
 
     const report = await ResumeReport.create({
       userId: req.auth?.userId || "anonymous",
       fileName: req.file.originalname,
+      companyName,
       targetRole: jobRole,
-      score: parsed.ats_score ?? parsed.job_match?.score ?? 0,
-      strengths: parsed.job_match?.strengths || [],
-      keywordGaps: parsed.missing_skills || parsed.job_match?.key_gaps || [],
-      suggestions: (parsed.improvements || [])
-        .map((item) => shortenSuggestion(item.suggestion))
-        .filter(Boolean),
-      weaknesses: parsed.job_match?.key_gaps || [],
-      atsSummary: parsed.ats_summary || "",
-      overallSummary: parsed.overall_summary || "",
+      score: overallScore,
+      strengths: strengths.slice(0, 10),
+      keywordGaps: [
+        ...missingKeywords,
+        ...ensureArray(jobMatch.keyGaps || jobMatch.key_gaps),
+      ].slice(0, 12),
+      suggestions: improvements.map((item) => item.suggestion).slice(0, 12),
+      weaknesses: ensureArray(jobMatch.keyGaps || jobMatch.key_gaps).slice(0, 10),
+      atsSummary:
+        parsed.ats_summary ||
+        collectTips([categories.ATS], "improve").join(" ") ||
+        "",
+      overallSummary: parsed.overallSummary || parsed.overall_summary || "",
       resumeExcerpt: buildResumeExcerpt(resumeText),
-      presentSkills: parsed.present_skills || [],
-      improvements: (parsed.improvements || []).map((item) => ({
-        priority: item?.priority || "medium",
-        category: item?.category || "General",
-        suggestion: shortenSuggestion(item?.suggestion),
-      })),
+      presentSkills: matchedKeywords.slice(0, 12),
+      improvements: improvements.slice(0, 12),
       atsBreakdown: {
-        keywords: parsed.ats_breakdown?.keywords ?? null,
-        formatting: parsed.ats_breakdown?.formatting ?? null,
-        readability: parsed.ats_breakdown?.readability ?? null,
+        keywords: categories.Skills.score || null,
+        formatting: categories.Structure.score || null,
+        readability: categories["Tone & Style"].score || null,
       },
       jobMatch: {
-        score: parsed.job_match?.score ?? null,
-        verdict: parsed.job_match?.verdict || "",
-        note: parsed.job_match?.note || "",
-        keyGaps: parsed.job_match?.key_gaps || [],
-        strengths: parsed.job_match?.strengths || [],
+        score: jobRole ? clampScore(jobMatch.score, overallScore) : null,
+        verdict: jobMatch.verdict || "",
+        note: jobMatch.note || "",
+        keyGaps: ensureArray(jobMatch.keyGaps || jobMatch.key_gaps),
+        strengths: ensureArray(jobMatch.strengths),
       },
     });
 

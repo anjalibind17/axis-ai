@@ -10,10 +10,13 @@ const questionAnalysisSchema = new mongoose.Schema(
     question: { type: String, required: true },
     answer: { type: String, required: true },
     score: { type: Number, default: null },
+    correctness: { type: Number, default: null },
     summary: { type: String, default: "" },
     positives: [{ type: String }],
     missingPoints: [{ type: String }],
     idealAnswer: { type: String, default: "" },
+    timeTakenSeconds: { type: Number, default: 0 },
+    confidenceScore: { type: Number, default: null },
   },
   { _id: false }
 );
@@ -31,6 +34,7 @@ const interviewReportSchema = new mongoose.Schema(
     overallScore: { type: Number, default: null },
     categoryScores: {
       confidence: { type: Number, default: null },
+      correctness: { type: Number, default: null },
       clarity: { type: Number, default: null },
       technicalDepth: { type: Number, default: null },
       communicationQuality: { type: Number, default: null },

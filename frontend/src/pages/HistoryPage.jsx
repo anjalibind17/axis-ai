@@ -109,18 +109,22 @@ export default function HistoryPage() {
     );
   }, [items, query]);
 
-  const handleDelete = async (item) => {
-    const confirmed = window.confirm("Delete this history item?");
-    if (!confirmed) return;
+  const handleDelete = async (item, event) => {
+    event?.preventDefault();
+    event?.stopPropagation();
 
     try {
       setDeletingId(item._id);
+      setItems((current) =>
+        current.filter((historyItem) => historyItem._id !== item._id)
+      );
       await api.delete(item.deletePath);
       setMenuOpenId(null);
       await loadHistory();
     } catch (error) {
       console.error("Delete failed:", error);
       alert(error.response?.data?.message || "Delete failed");
+      await loadHistory();
     } finally {
       setDeletingId(null);
     }
@@ -205,10 +209,13 @@ export default function HistoryPage() {
                       <div className="relative">
                         <button
                           type="button"
-                          onClick={() =>
-                            setMenuOpenId((prev) => (prev === item._id ? null : item._id))
-                          }
+                          onClick={(event) => {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            setMenuOpenId((prev) => (prev === item._id ? null : item._id));
+                          }}
                           className="rounded-full bg-white p-2 text-slate-500 shadow-sm transition hover:text-slate-800"
+                          title="Options"
                         >
                           <MoreHorizontal className="h-4 w-4" />
                         </button>
@@ -217,7 +224,7 @@ export default function HistoryPage() {
                           <div className="absolute right-0 top-11 z-10 min-w-[120px] rounded-2xl border border-slate-200 bg-white p-1 shadow-lg">
                             <button
                               type="button"
-                              onClick={() => handleDelete(item)}
+                              onClick={(event) => handleDelete(item, event)}
                               disabled={deletingId === item._id}
                               className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-rose-600 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
                             >

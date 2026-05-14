@@ -7,3 +7,6 @@ frontend/.env
 dist
 build
 uploads
+.tmp_mock_project/
+*.log
+*.err

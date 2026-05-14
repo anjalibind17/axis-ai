@@ -75,6 +75,7 @@ app.use('/api/chat', require('./src/routes/chatRoutes'));
 app.use('/api/resume', require('./src/routes/resumeRoutes'));
 app.use('/api/roadmap', require('./src/routes/roadmapRoutes'));
 app.use('/api/interview', require('./src/routes/interviewRoutes'));
+app.use('/api/mock-interview', require('./src/routes/mockInterviewRoutes'));
 app.use('/api/reports', require('./src/routes/reportRoutes'));
 
 if (hasInngest && inngestHandler) {
@@ -84,4 +85,15 @@ if (hasInngest && inngestHandler) {
 app.use(errorMiddleware);
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server listening on ${PORT}`));
+const server = app.listen(PORT, () => console.log(`Server listening on ${PORT}`));
+
+server.on('error', (error) => {
+  if (error.code === 'EADDRINUSE') {
+    console.error(
+      `Port ${PORT} is already in use. Stop the existing server or set a different PORT in backend/.env.`
+    );
+    process.exit(1);
+  }
+
+  throw error;
+});

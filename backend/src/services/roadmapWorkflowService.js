@@ -1147,11 +1147,16 @@ async function createRoadmap({ createdBy, input }) {
 }
 
 async function getRoadmapHistory(createdBy) {
-  return Roadmap.find({ createdBy }).sort({ createdAt: -1 });
+  return Roadmap.find({
+    $or: [{ createdBy }, { userId: createdBy }],
+  }).sort({ createdAt: -1 });
 }
 
 async function getRoadmapById({ roadmapId, createdBy }) {
-  const roadmap = await Roadmap.findOne({ _id: roadmapId, createdBy });
+  const roadmap = await Roadmap.findOne({
+    _id: roadmapId,
+    $or: [{ createdBy }, { userId: createdBy }],
+  });
   if (!roadmap) {
     throw createAppError('Roadmap not found.', 404);
   }

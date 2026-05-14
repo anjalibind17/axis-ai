@@ -11,6 +11,7 @@
   "dependencies": {
     "@clerk/react": "^6.1.4",
     "@emailjs/browser": "^4.4.1",
+    "@monaco-editor/react": "^4.7.0",
     "@tailwindcss/vite": "^4.2.2",
     "axios": "^1.7.7",
     "bootstrap": "^5.3.3",
@@ -18,9 +19,11 @@
     "framer-motion": "^11.5.4",
     "lucide-react": "^1.7.0",
     "mermaid": "^11.14.0",
+    "monaco-editor": "^0.55.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.30.3"
+    "react-router-dom": "^6.30.3",
+    "recharts": "^3.8.1"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.1",

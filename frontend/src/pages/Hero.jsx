@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 
 export default function Hero() {
   return (
-    <section className="hero-section">
-      <div className="container py-5">
+    <section id="home" className="hero-section">
+      <div className="container py-3">
         <div className="row align-items-center g-5">
           <div className="col-lg-7">
             <span className="hero-badge">Premium AI Career Platform</span>

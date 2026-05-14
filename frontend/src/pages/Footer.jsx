@@ -74,9 +74,10 @@ export default function Footer() {
               <div className="col-md-3">
                 <h5>Platform</h5>
                 <ul className="footer-links">
-                  <li><a href="#features">Features</a></li>
-                  <li><a href="#how-it-works">How it works</a></li>
-                  <li><a href="#why-axis-ai">Why Axis AI</a></li>
+                  <li><a href="/#home">Home</a></li>
+                  <li><a href="/#features">Features</a></li>
+                  <li><a href="/#how-it-works">How it works</a></li>
+                  <li><a href="/#why-axis-ai">Why Axis AI</a></li>
                 </ul>
               </div>
 
@@ -84,10 +85,10 @@ export default function Footer() {
               <div className="col-md-4">
                 <h5>Modules</h5>
                 <ul className="footer-links">
-                  <li><a href="resume">Resume Analyzer</a></li>
-                  <li><a href="roadmap">Roadmap Generator</a></li>
-                  <li><a href="chat">Career Chat</a></li>
-                  <li><a href="interview">Mock Interview</a></li>
+                  <li><a href="/resume">Resume Analyzer</a></li>
+                  <li><a href="/roadmap">Roadmap Generator</a></li>
+                  <li><a href="/chat">Career Chat</a></li>
+                  <li><a href="/interview">Mock Interview</a></li>
                 </ul>
               </div>
             </div>

@@ -9,10 +9,13 @@ import ReportsPage from "./pages/HistoryPage";
 import SsoCallback from "./pages/SsoCallback";
 
 // components / modules
-import CareerChatPage from "./components/chat/CareerChatPage";
+import ChatPage from "./components/chat/ChatPage";
 import ResumePage from "./components/resume/ResumePage";
 import RoadmapPage from "./components/roadmap/RoadmapPage";
+import InterviewPreparationDashboard from "./interview/InterviewPreparationDashboard";
 import InterviewPage from "./interview/InterviewPage";
+import InterviewReport from "./interview/InterviewReport";
+import CodingInterviewReport from "./interview/CodingInterviewReport";
 
 // routes
 import ProtectedRoute from "./routes/ProtectedRoute";
@@ -39,7 +42,7 @@ export default function App() {
         path="/chat"
         element={
           <ProtectedRoute>
-            <CareerChatPage />
+            <ChatPage />
           </ProtectedRoute>
         }
       />
@@ -63,10 +66,55 @@ export default function App() {
       />
 
       <Route
+        path="/interview-preparation"
+        element={
+          <ProtectedRoute>
+            <InterviewPreparationDashboard />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
         path="/interview"
         element={
           <ProtectedRoute>
             <InterviewPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/interview/setup"
+        element={
+          <ProtectedRoute>
+            <InterviewPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/interview/room/:sessionId"
+        element={
+          <ProtectedRoute>
+            <InterviewPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/interview/coding/report/:sessionId"
+        element={
+          <ProtectedRoute>
+            <CodingInterviewReport />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/interview/report/:sessionId"
+        element={
+          <ProtectedRoute>
+            <InterviewReport />
           </ProtectedRoute>
         }
       />

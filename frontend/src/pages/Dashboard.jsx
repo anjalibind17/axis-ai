@@ -58,11 +58,11 @@ export default function DashboardPage() {
     },
     {
       title: "Interview Preparation",
-      subtitle: "Practice interview questions",
+      subtitle: "Mock, coding, HR, and company rounds",
       button: "Start Now",
       icon: Mic,
       iconStyle: toolIconStyles.interview,
-      path: "/interview",
+      path: "/interview-preparation",
     },
   ];
 
@@ -126,18 +126,22 @@ export default function DashboardPage() {
     loadHistory();
   }, []);
 
-  const handleDelete = async (item) => {
-    const confirmed = window.confirm("Delete this history item?");
-    if (!confirmed) return;
+  const handleDelete = async (item, event) => {
+    event?.preventDefault();
+    event?.stopPropagation();
 
     try {
       setDeletingId(item.id);
+      setRecentHistory((current) =>
+        current.filter((historyItem) => historyItem.id !== item.id)
+      );
       await api.delete(item.deletePath);
       setMenuOpenId(null);
       await loadHistory();
     } catch (error) {
       console.error("Delete failed:", error);
       alert(error.response?.data?.message || "Delete failed");
+      await loadHistory();
     } finally {
       setDeletingId(null);
     }
@@ -251,10 +255,13 @@ export default function DashboardPage() {
                         <div className="position-relative">
                           <button
                             type="button"
-                            onClick={() =>
-                              setMenuOpenId((prev) => (prev === item.id ? null : item.id))
-                            }
+                            onClick={(event) => {
+                              event.preventDefault();
+                              event.stopPropagation();
+                              setMenuOpenId((prev) => (prev === item.id ? null : item.id));
+                            }}
                             className="rounded-circle border-0 bg-light p-2 text-secondary"
+                            title="Options"
                           >
                             <MoreHorizontal size={16} />
                           </button>
@@ -266,7 +273,7 @@ export default function DashboardPage() {
                             >
                               <button
                                 type="button"
-                                onClick={() => handleDelete(item)}
+                                onClick={(event) => handleDelete(item, event)}
                                 disabled={deletingId === item.id}
                                 className="d-flex w-100 align-items-center gap-2 rounded-3 border-0 bg-transparent px-3 py-2 text-danger"
                               >

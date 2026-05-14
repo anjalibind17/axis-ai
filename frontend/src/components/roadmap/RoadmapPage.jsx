@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Clock3, Flag, Sparkles, Target, Trash2 } from 'lucide-react';
+import { Clock3, Flag, MoreHorizontal, Sparkles, Target } from 'lucide-react';
 import DashboardLayout from '../common/DashboardLayout';
 import api from '../../services/api';
 
@@ -486,21 +486,23 @@ function RoadmapHistoryList({ roadmaps, activeRoadmapId, onSelectRoadmap, onDele
                 </div>
               </button>
 
-              <button
-                type="button"
-                className="btn btn-sm rounded-circle border-0 flex-shrink-0"
-                onClick={() => onDeleteRoadmap(roadmap._id)}
-                disabled={deletingRoadmapId === roadmap._id}
-                title="Delete roadmap"
-                style={{
-                  width: 34,
-                  height: 34,
-                  background: '#fef2f2',
-                  color: '#b91c1c',
-                }}
-              >
-                {deletingRoadmapId === roadmap._id ? '...' : <Trash2 size={15} />}
-              </button>
+              <div className="position-relative flex-shrink-0">
+                <button
+                  type="button"
+                  className="btn btn-sm rounded-circle border-0"
+                  onClick={() => onDeleteRoadmap(roadmap._id)}
+                  disabled={deletingRoadmapId === roadmap._id}
+                  title="Delete roadmap"
+                  style={{
+                    width: 34,
+                    height: 34,
+                    background: deletingRoadmapId === roadmap._id ? '#fef2f2' : '#f8fafc',
+                    color: deletingRoadmapId === roadmap._id ? '#b91c1c' : '#64748b',
+                  }}
+                >
+                  {deletingRoadmapId === roadmap._id ? '...' : <MoreHorizontal size={15} />}
+                </button>
+              </div>
             </div>
           </div>
         ))}
